@@ -1,0 +1,14 @@
+# Copiar a terraform.tfvars y rellenar. terraform.tfvars está en .gitignore.
+#
+# Para obtener el billing account:
+#   gcloud billing accounts list
+
+billing_account = "XXXXXX-XXXXXX-XXXXXX"
+
+# Vacío si tu cuenta es personal sin organización.
+org_id = ""
+
+region        = "us-central1"
+zone          = "us-central1-a"
+budget_amount = 50
+alert_email   = "nicoandradev8@gmail.com"

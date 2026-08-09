@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: labpca
+      POSTGRES_PASSWORD: labpca
+      POSTGRES_DB: labpca
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U labpca"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql://labpca:labpca@db:5432/labpca?schema=public
+      JWT_SECRET: dev-secret-no-usar-en-produccion
+      PORT: 8080
+      CORS_ORIGINS: http://localhost:5173,http://localhost:8081
+      NODE_ENV: production
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    # Migraciones al arrancar. En GCP esto se hace con un Job separado,
+    # no en el contenedor de la app — pero en local simplifica.
+    command: sh -c "npx prisma migrate deploy && node dist/index.js"
+
+  frontend:
+    build: ./frontend
+    environment:
+      BACKEND_URL: http://backend:8080
+    ports:
+      - "8081:8080"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
